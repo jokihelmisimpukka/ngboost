@@ -1,4 +1,6 @@
 
+
+"""The NGBoost Tweedie distribution and scores"""
 import numpy as np
 import scipy as sp
 # import tweedie model (using smyth and Dunn's fourier inverse computation implementation on R)
@@ -6,6 +8,9 @@ import scipy as sp
 #from rpy2.robjects import numpy2ri
 #import rpy2.robjects as ro
 #tweedie_r = importr("tweedie")
+
+import warnings
+warnings.filterwarnings('ignore')
 
 import statsmodels.api as sm
 from scipy.optimize import minimize_scalar
@@ -29,8 +34,9 @@ def quasi_loglik(p, y, X):
         fam = sm.families.Tweedie(var_power=p, link=sm.families.links.Log())
         model = sm.GLM(X, y, family=fam)
         res = model.fit()
+        llf = res.llf
         if np.isfinite(res):
-            return -float(res)
+            return -float(llf)
         return 1e10 # Fallback on inf
     except Exception:
         return 1e10 # Fallback on undefined/NaN
@@ -40,9 +46,10 @@ class TweedieLogScore(LogScore):
         #ll_obs = []
         #print(self.power)
         p = np.mean(self.power) # Each set of observations should be assumed to come from the same family of distributions
-        phi = softplus(self.log_phi, self.eps) 
-        mu = np.clip(self.mu, 1e-2, 1e6)
-        phi = np.clip(phi, 1e-2, 1e3)
+        phi = self.phi
+        mu = self.mu
+        #mu = np.clip(self.mu, 1e-6, 1e6)
+        #phi = np.clip(phi, 1e-3, 1e3)
         #print(p)
         #for p in self.power:
         #print("p: ", self.power)
@@ -59,8 +66,10 @@ class TweedieLogScore(LogScore):
         """
         eps = 1e-6
         mu = np.maximum(self.mu, eps) # Enforcing non-zero for these parameters
-        phi = np.maximum(softplus(self.log_phi, self.eps), eps)
+        #phi = np.maximum(softplus(self.log_phi, self.eps), eps)
+        phi = self.phi
         p = self.power
+        #log_phi = self.log_phi
 
         # d/dmu 
         #d_mu = (Y - mu) * mu**(-p) / phi - (p / (2 * mu))
@@ -73,8 +82,8 @@ class TweedieLogScore(LogScore):
 
         #d_phi = -0.5 / phi + N / (phi**2 * k1 * k2)
         Q = (Y**k2 / k2) - (Y * mu**k1 / k1) + (mu**k2 / k2)
-        #d_log_phi = -0.5 + Q / (2 * phi) # Derivative of log(phi) for stabilisation
-        d_log_phi = (-0.5 + Q / (2 * phi)) * (1 - np.exp(-self.log_phi)) / (1 + np.exp(-self.log_phi)) # Softplus derivative
+        d_log_phi = -0.5 + Q / (2 * phi) # Derivative of log(phi) for stabilisation
+        #d_log_phi = (-0.5 + Q / (2 * phi)) * (1 - np.exp(-log_phi)) / (1 + np.exp(-log_phi)) # Softplus derivative
         #if d_log_phi.mean() < 0.1:
         #    print(d_log_phi)
         # purkka constraint on phi to hopefully stop divergence
@@ -135,12 +144,13 @@ class Tweedie(RegressionDistn):
         #self.phi = np.exp(self.log_phi)
         #self.log_phi[self.log_phi <= self.eps] = self.eps
         self.log_phi = np.nan_to_num(self.log_phi, nan=self.eps, posinf=1e10, neginf=-1e10)
-        self.phi = softplus(self.log_phi, self.eps)  
+        #self.phi = softplus(self.log_phi, self.eps)  
+        self.phi = np.exp(self.log_phi)
         self.phi = np.nan_to_num(self.phi, nan=self.eps, posinf=1e10, neginf=-1e10)
         self.phi[self.phi <= self.eps] = self.eps
         #self.log_phi[self.log_phi == 0] = self.eps
         # initialise tweedie model based on parameters 
-        self.dist = sm.families.Tweedie(var_power=self.power, link=sm.families.links.Log())
+        #self.dist = sm.families.Tweedie(var_power=self.power, link=sm.families.links.Log())
 
 
     def fit(Y):
@@ -182,15 +192,22 @@ class Tweedie(RegressionDistn):
     #    return res
         # return m samples from the distribution
         
-    def __getattr__(self, name):
-        # store model attributes in the user-facing form regardless of how they're handled internally
-        if name in dir(self.dist):
-            return getattr(self.dist, name)
-        return None
+    #def __getattr__(self, name):
+    #    # store model attributes in the user-facing form regardless of how they're handled internally
+    #    print("GETATTR CALLED WITH name:", name)
+    #    if name in dir(self.dist):
+    #        if name == "mean":
+    #            return self.mu
+    #        if name == "mu":
+    #            return self.mu
+    #        else: 
+    #            return getattr(self.dist, name)
+    #    return None
     
     def mean(self):
-        return self.mu[0]
+        print("mean called!")
+        return self.mu
 
     @property
     def params(self):
-        return {"p": self.power, "mu": self.mu, "phi": softplus(self.log_phi, self.eps)  }
+        return {"p": self.power, "mu": self.mu, "phi": self.phi} #)softplus(self.log_phi, self.eps)  }

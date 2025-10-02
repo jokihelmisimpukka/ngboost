@@ -131,7 +131,7 @@ class Tweedie(RegressionDistn):
 
     def __init__(self, params):
         super().__init__(params)
-        self.eps = 1e-6
+        self.eps = 1e-3
         #self.log_power = params[0]
         #self.power = np.exp(self.log_power)
         self.power = params[0]
@@ -142,8 +142,8 @@ class Tweedie(RegressionDistn):
         self.mu[self.mu <= self.eps] = self.eps
         self.log_phi = params[2]
         #self.log_phi = np.nan_to_num(self.log_phi, nan=self.eps, posinf=1e10, neginf=-1e10)
-        #self.log_phi[np.abs(self.log_phi) <= 1e-3] = self.eps
         self.phi = np.nan_to_num(softplus(params[2], self.eps), nan=self.eps, posinf=1e10, neginf=-1e10)
+        self.phi[self.phi <= 1e-3] = self.eps
         #print(self.log_phi)
         #print(self.phi)
         #self.phi = softplus(self.phi, self.eps)
@@ -159,7 +159,7 @@ class Tweedie(RegressionDistn):
         # Optimize p in an interval, using quasi-log-likelihood
         res_opt = minimize_scalar(quasi_loglik, bounds=(1.01, 1.99), args=(ones, Y), method="bounded")
         p_opt = res_opt.x
-        print(p_opt)
+        #print(p_opt)
         #log_p = np.log(p_opt)
         # Refit model with optimised p value
         tweedie_model_opt = sm.GLM(Y, ones, family=sm.families.Tweedie(var_power=p_opt))

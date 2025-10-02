@@ -18,6 +18,7 @@ from ngboost.distns import (
     TFixedDf,
     TFixedDfFixedVar,
     Weibull,
+    Tweedie,
 )
 from ngboost.manifold import manifold
 from ngboost.scores import CRPScore, LogScore, Score

@@ -12,6 +12,7 @@ from .normal import Normal, NormalFixedMean, NormalFixedVar
 from .poisson import Poisson
 from .t import T, TFixedDf, TFixedDfFixedVar
 from .weibull import Weibull
+from .tweedie_QML import Tweedie
 
 __all__ = [
     "Bernoulli",
@@ -34,4 +35,5 @@ __all__ = [
     "TFixedDf",
     "TFixedDfFixedVar",
     "Weibull",
+    "Tweedie",
 ]

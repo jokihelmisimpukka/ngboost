@@ -24,13 +24,14 @@ from ngboost.distns import (
     TFixedDfFixedVar,
     Weibull,
     k_categorical,
+    Tweedie
 )
+
 from ngboost.scores import CRPScore, LogScore, Score
 
-# test all the dist methods and score implementation methods,#
+# test all the dist methods and score implementation methods,
 # i.e. they all return proper shapes and sizes and types
 # check metric lines up with defaults for lognormal where applicable
-
 
 Tuple4Array = Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]
 Tuple5Array = Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]
@@ -78,6 +79,7 @@ def is_t_distribution(
         TFixedDfFixedVar,
         Cauchy,
         Weibull,
+        Tweedie
     ],
 )
 @pytest.mark.parametrize(

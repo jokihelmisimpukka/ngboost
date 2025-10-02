@@ -37,7 +37,9 @@ class Gamma(RegressionDistn):
     def __init__(self, params):
         super().__init__(params)
         self.alpha = np.exp(params[0])
+        print("alpha:", len(self.alpha))
         self.beta = np.exp(params[1])
+        print("beta:", len(self.beta))
         self.dist = dist(
             a=self.alpha, loc=np.zeros_like(self.alpha), scale=1 / self.beta
         )
@@ -45,6 +47,7 @@ class Gamma(RegressionDistn):
 
     def fit(Y):
         a, _, scale = dist.fit(Y, floc=0)
+        #print("fit:", np.array([np.log(a), np.log(1 / scale)]))
         return np.array([np.log(a), np.log(1 / scale)])
 
     def sample(self, m):

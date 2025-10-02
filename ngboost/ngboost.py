@@ -425,8 +425,11 @@ class NGBoost:
                 X, Y, sample_weight, params
             )
             self.col_idxs.append(col_idx)
+            #print("D:", self.Manifold(P_batch.T))
 
             D = self.Manifold(P_batch.T)
+
+            #print("D:",D)
 
             loss_list += [train_loss_monitor(D, Y_batch, weight_batch)]
             loss = loss_list[-1]
@@ -488,7 +491,7 @@ class NGBoost:
         self.evals_result["train"] = {metric: loss_list}
         if X_val is not None and Y_val is not None:
             self.evals_result["val"] = {metric: val_loss_list}
-
+        #print(self)
         return self
 
     def set_params(self, **parameters):

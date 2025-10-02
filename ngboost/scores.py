@@ -9,6 +9,7 @@ class Score:
         grad = self.d_score(Y)
         if natural:
             metric = self.metric()
+            #print(3)
             grad = np.linalg.solve(metric, grad[..., None])[..., 0]
         return grad
 

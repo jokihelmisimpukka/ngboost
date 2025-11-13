@@ -81,7 +81,6 @@ class TweedieLogScore(LogScore):
         #d_phi = -0.5 / phi + N / (phi**2 * k1 * k2)
         Q = (Y**k2 / k2) - (Y * mu**k1 / k1) + (mu**k2 / k2)
         d_log_phi = -0.5 + Q / (2 * phi) # Derivative of log(phi) for stabilisation
-
         #d_log_phi = (-0.5 + Q / (2 * phi)) * (1 - np.exp(-self.log_phi)) / (1 + np.exp(-self.log_phi)) # Softplus derivative
         #if d_log_phi.mean() < 0.1:
         #    print(d_log_phi)

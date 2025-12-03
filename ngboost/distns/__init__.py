@@ -12,7 +12,7 @@ from .normal import Normal, NormalFixedMean, NormalFixedVar
 from .poisson import Poisson
 from .t import T, TFixedDf, TFixedDfFixedVar
 from .weibull import Weibull
-from .tweedie_QML_old_working import Tweedie
+from .tweedie_QML import Tweedie
 
 __all__ = [
     "Bernoulli",
